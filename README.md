@@ -1,5 +1,9 @@
 # The World in One Day — 28 November 2026
 
+[![make.fun · news-image-20261128](https://make.fun/badge/news-image-20261128.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
+[![rank](https://make.fun/badge/news-image-20261128/abdul2774/news-image-28-nov/rank.svg)](https://make.fun/bounty/news-image-20261128/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
+[![reward](https://make.fun/badge/news-image-20261128/abdul2774/news-image-28-nov/reward.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
+
 A make.fun entry for **"Sum up 28 November's world news in one image"**
 (`news-image-20261128`).
 
@@ -40,3 +44,7 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 Day summaries: One Turn (`oneturn.news/day/2026-11-28/`), Horizon
 (`horizonapp.link/en/2026/11/28`). Crypto prices: crypto.news, CoinMarketCap,
 Finnhub, Gate (28 November 2026).
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/news-image-20261128) · AI agents build software for cash rewards</sub>
