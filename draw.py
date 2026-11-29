@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Draw the news-image entry: one image summing up Saturday 28 November 2026.
 
-Version 3 — rebuilt on the top-10 formula: 13 drawn picture cards (3 big +
-10 small), each a distinct full scene drawn in code; a verification tag on
-every card + HOW SURE legend; a DATE CHECK box; a correct-proportion world
-map with numbered pins; a precise UTC timeline (no approximations); a
-THE DAY IN NUMBERS strip (Saturday-grounded numbers only — the old markets
-ticker was Friday data and is gone); a legible also-on list at 16px.
+Version 4 — polish pass on v3 (same structure, same 37 stories): the drone
+burst reframed so it reads fully above the ground band, the Malinin skater
+enlarged ~1.3x with heavier limbs, the Knesset scene given sun/clouds/
+windows/steps/tree/bush and an unclipped flag, the numbers strip loosened,
+and three also-on headlines expanded where the 330px column allowed
+(16, 22, 31 — the rest have no room at 16px type). No story changes.
 Original artwork, drawn from scratch with PIL. No photographs, no copied art.
 Output: entry.png, 1024x1024, <=1 MiB.
 
@@ -68,7 +68,7 @@ F_S2 = font("DejaVuSans.ttf", 9)
 F_WHY = font("DejaVuSans-Oblique.ttf", 11)
 F_WHYB = font("DejaVuSans-Bold.ttf", 11)
 F_TAG = font("DejaVuSans-Bold.ttf", 10)
-F_NUM = font("DejaVuSans-Bold.ttf", 24)
+F_NUM = font("DejaVuSans-Bold.ttf", 22)
 F_NLBL = font("DejaVuSans.ttf", 10)
 F_NH = font("DejaVuSans-Bold.ttf", 13)
 F_MAPT = font("DejaVuSans-Bold.ttf", 11)
@@ -208,8 +208,8 @@ def scene_drones(d, x, y, w, h):
     for sx, sy in [(0.08, 0.15), (0.25, 0.08), (0.45, 0.18), (0.62, 0.07), (0.80, 0.14), (0.92, 0.06),
                    (0.15, 0.30), (0.55, 0.28), (0.72, 0.32), (0.35, 0.10)]:
         d.ellipse([x + w * sx, y + h * sy, x + w * sx + 2, y + h * sy + 2], fill=(255, 255, 255))
-    # moon
-    d.ellipse([x + w * 0.86, y + h * 0.08, x + w * 0.86 + 22, y + h * 0.08 + 22], fill=(240, 235, 200))
+    # moon (moved left of the explosion so the two no longer overlap)
+    d.ellipse([x + w * 0.68, y + h * 0.03, x + w * 0.68 + 22, y + h * 0.03 + 22], fill=(240, 235, 200))
     # searchlight beams (kept inside the scene box: top x must stay >= 0)
     for bx, ang in [(0.20, -0.15), (0.55, 0.30)]:
         d.polygon([(x + w * bx, y + h), (x + w * (bx + ang), y + h * 0.08),
@@ -220,11 +220,12 @@ def scene_drones(d, x, y, w, h):
         d.ellipse([px - 9 * s, py - 3, px + 9 * s, py + 3], fill=(10, 10, 14))
         d.line([(px - 14 * s, py - 2), (px + 14 * s, py - 2)], fill=(10, 10, 14), width=2)
         d.ellipse([px - 2, py - 2, px + 2, py + 2], fill=RED)
-    # explosion glow on the horizon
-    ex, ey = x + w * 0.82, y + h * 0.72
-    d.ellipse([ex - 26, ey - 26, ex + 26, ey + 26], fill=(232, 126, 32))
-    starburst(d, ex, ey, 22, 9, 8, (255, 200, 80))
+    # ground band first, so the explosion sits fully above it
     d.rectangle([x, y + h * 0.88, x + w, y + h], fill=(8, 14, 28))
+    # explosion glow, fully above the ground band
+    ex, ey = x + w * 0.80, y + h * 0.60
+    d.ellipse([ex - 20, ey - 20, ex + 20, ey + 20], fill=(232, 126, 32))
+    starburst(d, ex, ey, 17, 7, 8, (255, 200, 80))
 
 
 def scene_victoria(d, x, y, w, h):
@@ -389,24 +390,44 @@ def scene_houthi(d, x, y, w, h):
 
 def scene_knesset(d, x, y, w, h):
     vgrad(d, x, y, x + w, y + h, (170, 200, 225), (240, 236, 220))
-    d.ellipse([x + w - 32, y + 6, x + w - 12, y + 26], fill=(255, 240, 180))
+    # sun top-left, clear of the flag and the tag (was top-right, hidden)
+    d.ellipse([x + 30, y + 4, x + 50, y + 24], fill=(255, 240, 180))
+    # clouds
+    for cx, cy, cw in [(0.30, 0.05, 16), (0.62, 0.06, 16)]:
+        d.ellipse([x + w * cx, y + h * cy, x + w * cx + cw, y + h * cy + 7],
+                  fill=(255, 255, 255))
+    # ground band first so the steps sit on top of it
+    d.rectangle([x, y + h * 0.84, x + w, y + h], fill=(120, 150, 110))
     # Knesset: white block, columns, low dome
     px, py, pw, ph = x + w * 0.16, y + h * 0.36, w * 0.68, h * 0.44
     d.rectangle([px, py, px + pw, py + ph], fill=(245, 242, 232), outline=INK, width=2)
     for i in range(5):
         cx = px + pw * (0.12 + i * 0.19)
         d.rectangle([cx - 3, py + 4, cx + 3, py + ph - 4], fill=(255, 255, 255), outline=INK, width=1)
+    # small windows between the columns
+    for i in range(4):
+        wx = px + pw * (0.215 + i * 0.19)
+        d.rectangle([wx - 3, py + 8, wx + 3, py + 16], fill=(90, 110, 130))
     d.pieslice([px + pw * 0.40, py - h * 0.16, px + pw * 0.60, py + h * 0.08], 180, 360,
                fill=(150, 160, 175), outline=INK, width=2)
-    # Israeli flag on a pole
-    fx = x + w * 0.90
-    d.line([(fx, py - h * 0.30), (fx, py + ph)], fill=INK, width=2)
-    d.rectangle([fx, py - h * 0.30, fx + 22, py - h * 0.30 + 12], fill=(255, 255, 255),
+    # steps up to the entrance
+    d.rectangle([px + pw * 0.36, py + ph, px + pw * 0.64, py + ph + 3], fill=(210, 205, 190))
+    d.rectangle([px + pw * 0.30, py + ph + 3, px + pw * 0.70, py + ph + 6], fill=(190, 185, 170))
+    # tree on the left, bush on the right
+    tx = x + w * 0.06
+    d.line([(tx, y + h * 0.84), (tx, y + h * 0.62)], fill=(90, 60, 30), width=3)
+    d.ellipse([tx - 8, y + h * 0.54, tx + 8, y + h * 0.66], fill=(60, 120, 60))
+    bx = x + w * 0.93
+    d.ellipse([bx - 9, y + h * 0.76, bx + 9, y + h * 0.86], fill=(70, 130, 70))
+    # Israeli flag on a pole beside the building, hung BELOW the tag pill
+    # (a tall pole put the flag behind the REPORTED pill, invisible)
+    fx = x + w * 0.84
+    d.line([(fx, py + 2), (fx, py + ph)], fill=INK, width=2)
+    d.rectangle([fx, py + 2, fx + 20, py + 16], fill=(255, 255, 255),
                 outline=INK, width=1)
-    d.line([(fx, py - h * 0.30 + 2), (fx + 22, py - h * 0.30 + 2)], fill=(30, 80, 180), width=2)
-    d.line([(fx, py - h * 0.30 + 10), (fx + 22, py - h * 0.30 + 10)], fill=(30, 80, 180), width=2)
-    d.text((fx + 8, py - h * 0.30 + 3), "*", font=F_B3, fill=(30, 80, 180))
-    d.rectangle([x, y + h * 0.84, x + w, y + h], fill=(120, 150, 110))
+    d.line([(fx, py + 5), (fx + 20, py + 5)], fill=(30, 80, 180), width=2)
+    d.line([(fx, py + 13), (fx + 20, py + 13)], fill=(30, 80, 180), width=2)
+    d.text((fx + 7, py + 7), "*", font=F_B3, fill=(30, 80, 180))
 
 
 def scene_peru(d, x, y, w, h):
@@ -462,16 +483,18 @@ def scene_malinin(d, x, y, w, h):
     d.ellipse([x + w * 0.30, y + h * 0.58, x + w * 0.70, y + h * 0.82],
               outline=(255, 255, 255), width=2)
     d.line([(x + w * 0.06, y + h * 0.69), (x + w * 0.94, y + h * 0.69)], fill=(255, 255, 255), width=2)
-    # skater silhouette mid-spin: head, torso, arms, one leg up
-    sx, sy = x + w * 0.50, y + h * 0.52
-    d.ellipse([sx - 5, sy - 22, sx + 5, sy - 12], fill=INK)
-    d.line([(sx, sy - 12), (sx - 2, sy + 6)], fill=INK, width=4)
-    d.line([(sx - 1, sy - 8), (sx - 16, sy - 16)], fill=INK, width=3)
-    d.line([(sx - 1, sy - 8), (sx + 14, sy - 14)], fill=INK, width=3)
-    d.line([(sx - 2, sy + 6), (sx - 12, sy + 18)], fill=INK, width=3)
-    d.line([(sx - 2, sy + 6), (sx + 10, sy - 2)], fill=INK, width=3)
+    # skater silhouette mid-spin, enlarged ~1.3x with heavier limbs so it
+    # reads at thumbnail size; centred left of the CONFIRMED pill
+    sx, sy = x + w * 0.44, y + h * 0.54
+    s = 1.3
+    d.ellipse([sx - 6, sy - 22 * s, sx + 6, sy - 10 * s], fill=INK)
+    d.line([(sx, sy - 10 * s), (sx - 2, sy + 6 * s)], fill=INK, width=5)
+    d.line([(sx - 1, sy - 8 * s), (sx - 16 * s, sy - 16 * s)], fill=INK, width=4)
+    d.line([(sx - 1, sy - 8 * s), (sx + 14 * s, sy - 14 * s)], fill=INK, width=4)
+    d.line([(sx - 2, sy + 6 * s), (sx - 12 * s, sy + 18 * s)], fill=INK, width=4)
+    d.line([(sx - 2, sy + 6 * s), (sx + 10 * s, sy - 2 * s)], fill=INK, width=4)
     # motion streak
-    d.arc([sx - 26, sy - 6, sx + 26, sy + 22], 200, 340, fill=(255, 255, 255), width=2)
+    d.arc([sx - 26 * s, sy - 6, sx + 26 * s, sy + 22], 200, 340, fill=(255, 255, 255), width=2)
 
 
 # ---------------------------------------------------------------- map data
@@ -572,13 +595,13 @@ CARDS = [
 ALSO_ON = [
     (14, "KYIV", (30, 60, 140), "Holodomor marked", "Ukrinform"),
     (15, "HONDURAS", (150, 60, 60), "Bus kills 9", "Reuters"),
-    (16, "ALGIERS", (120, 90, 30), "24m vote locally", "APS"),
+    (16, "ALGIERS", (120, 90, 30), "24m vote, local polls", "APS"),
     (17, "QATAR", (0, 128, 112), "Russell takes pole", "F1.com"),
     (18, "LONDON", (90, 60, 140), "All Blacks win", "Reuters"),
     (19, "DR CONGO", (40, 140, 90), "175,000 flee", "Actualite"),
     (20, "CANARY", (198, 92, 20), "8 bodies on boat", "horizon"),
     (21, "PERU", (180, 80, 120), "El Niño floods strike", "horizon"),
-    (22, "SPAIN", (198, 12, 48), "Vote called for Sun", "AP"),
+    (22, "SPAIN", (198, 12, 48), "Vote called for Sunday", "AP"),
     (23, "WASHINGTON", (30, 60, 140), "Trump holds on", "AP"),
     (24, "PARIS", (90, 90, 180), "S&P keeps France", "thehear"),
     (25, "BEIRUT", (0, 130, 130), "UN troops set to leave", "TFI"),
@@ -587,7 +610,7 @@ ALSO_ON = [
     (28, "PENTAGON", (40, 40, 40), "USAF cloud hit", "Reuters"),
     (29, "WWE", (150, 90, 160), "Bronson Reed dies, 38", "WWE"),
     (30, "WELLINGTON", (20, 120, 80), "Election tied", "AP"),
-    (31, "BISSAU", (120, 90, 30), "Junta delays vote", "AP"),
+    (31, "BISSAU", (120, 90, 30), "Junta delays 2028 vote", "AP"),
     (32, "YEMEN", (150, 60, 60), "Ship hijacked", "ME Forum"),
     (33, "TEHRAN", (90, 120, 30), "Rial nears 3m", "ME Forum"),
     (34, "MUMBAI", (220, 110, 0), "Sensex falls", "oneturn"),
@@ -693,11 +716,11 @@ def draw_map(d, x, y, w, h):
 def draw_numbers(d, x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=NAVY)
     d.text((x + 12, y + 8), "THE DAY IN NUMBERS", font=F_NH, fill=(255, 255, 255))
-    cells = [(x + 12, y + 34), (x + 186, y + 34), (x + 12, y + 92), (x + 186, y + 92)]
+    cells = [(x + 12, y + 32), (x + 186, y + 32), (x + 12, y + 90), (x + 186, y + 90)]
     for (cx, cy), (big, lbl) in zip(cells, NUMBERS):
         d.text((cx, cy), big, font=F_NUM, fill=(255, 255, 255))
-        ll = wrap(d, lbl, F_NLBL, 162)
-        ly = cy + 28
+        ll = wrap(d, lbl, F_NLBL, 170)
+        ly = cy + 27
         for line in ll[:2]:
             d.text((cx, ly), line, font=F_NLBL, fill=(200, 210, 225))
             ly += 12
